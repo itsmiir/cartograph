@@ -1,0 +1,58 @@
+plugins {
+    id "multiloader-loader"
+    id "org.relativitymc.neo-loom"
+}
+
+def commonProject = project(":common")
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    forgeUserdev "net.neoforged:neoforge:${neoforge_version}:userdev"
+    implementation "maven.modrinth:novoatlas:${project.novoatlas_neoforge_version}"
+}
+
+loom {
+    def aw = commonProject.file("src/main/resources/${mod_id}.classtweaker")
+    if (aw.exists()) {
+        accessWidenerPath.set(aw)
+        convertAw2At(tasks.named("jar"), ["${mod_id}.classtweaker"])
+    }
+
+    runs {
+        client {
+            client()
+            setDisplayName("Neoforge Client")
+            setGenerateRunConfig(true)
+            setRunDirectory(project.file("runs/client"))
+            getJvmArguments().add("-ea") // enables assertions
+        }
+        server {
+            server()
+            setDisplayName("Neoforge Server")
+            setGenerateRunConfig(true)
+            setRunDirectory(project.file("runs/server"))
+            getJvmArguments().add("-ea") // enables assertions
+        }
+    }
+}
+
+sourceSets.main.resources { srcDir "src/generated/resources" }
+
+// Implement mcgradleconventions loader attribute
+def loaderAttribute = Attribute.of("io.github.mcgradleconventions.loader", String)
+["apiElements", "runtimeElements", "sourcesElements", "javadocElements", "modCompileClasspath"].each { variant ->
+    configurations.named("$variant") {
+        attributes {
+            attribute(loaderAttribute, "neoforge")
+        }
+    }
+}
+sourceSets.configureEach {
+    [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName].each { variant ->
+        configurations.named("$variant") {
+            attributes {
+                attribute(loaderAttribute, "neoforge")
+            }
+        }
+    }
+}

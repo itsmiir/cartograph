@@ -1,0 +1,55 @@
+plugins {
+    id "multiloader-loader"
+    id "org.relativitymc.neo-loom"
+}
+
+def commonProject = project(":common")
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    implementation "maven.modrinth:novoatlas:${project.novoatlas_fabric_version}"
+}
+
+loom {
+    def aw = commonProject.file("src/main/resources/${mod_id}.classtweaker")
+    if (aw.exists()) {
+        accessWidenerPath.set(aw)
+    }
+    runs {
+        client {
+            client()
+            setDisplayName("Fabric Client")
+            setGenerateRunConfig(true)
+            setRunDirectory(project.file("runs/client"))
+            getJvmArguments().add("-ea") // enables assertions
+        }
+        server {
+            server()
+            setDisplayName("Fabric Server")
+            setGenerateRunConfig(true)
+            setRunDirectory(project.file("runs/server"))
+            getJvmArguments().add("-ea")
+        }
+    }
+}
+
+// Implement mcgradleconventions loader attribute
+def loaderAttribute = Attribute.of("io.github.mcgradleconventions.loader", String)
+["apiElements", "runtimeElements", "sourcesElements", "javadocElements", "modCompileClasspath"].each { variant ->
+    configurations.named("$variant") {
+        attributes {
+            attribute(loaderAttribute, "fabric")
+        }
+    }
+}
+sourceSets.configureEach {
+    [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName].each { variant->
+        configurations.named("$variant") {
+            attributes {
+                attribute(loaderAttribute, "fabric")
+            }
+        }
+    }
+}

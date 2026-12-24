@@ -1,9 +1,0 @@
-package com.miir.client;
-
-import net.fabricmc.api.ClientModInitializer;
-
-public class CartographClient implements ClientModInitializer {
-	@Override
-	public void onInitializeClient() {
-	}
-}

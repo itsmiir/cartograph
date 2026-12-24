@@ -1,0 +1,42 @@
+{
+	"schemaVersion": 1,
+	"id": "${mod_id}",
+	"version": "${version}",
+	"name": "${mod_name}",
+	"description": "${description}",
+	"authors": [
+		"${mod_author}",
+		"${credits}"
+	],
+	"contact": {
+		"homepage": "https://modrinth.com/mod/cartograph",
+		"sources": "https://github.com/itsmiir/cartograph"
+	},
+	"license": "${license}",
+	"icon": "assets/cartograph/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+            "com.miir.cartograph.fabric.CartographFabric"
+		],
+		"client": [
+			"com.miir.cartograph.fabric.client.CartographClientFaric"
+		]
+	},
+	"mixins": [
+		"${mod_id}.mixins.json",
+		"${mod_id}.fabric.mixins.json",
+		{
+			"config": "${mod_id}.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"accessWidener" : "${mod_id}.classtweaker",
+	"depends": {
+		"fabricloader": ">=${fabric_loader_version}",
+		"fabric-api": "*",
+		"minecraft": "${minecraft_version_predicate}",
+		"java": ">=${java_version}",
+		"novoatlas": ">=${novoatlas_version}"
+	}
+}
